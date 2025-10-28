@@ -61,7 +61,7 @@
      <item>
       <widget class="QComboBox" name="speedSelectionList">
        <property name="currentText">
-        <string>9800</string>
+        <string/>
        </property>
        <property name="placeholderText">
         <string>Vitesse de communication</string>

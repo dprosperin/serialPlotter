@@ -16,8 +16,14 @@ class MainWindow : public QMainWindow
 public:
     MainWindow(QWidget *parent = nullptr);
     ~MainWindow();
+    void refreshDeviceList();
 
 private:
     Ui::MainWindow *ui;
 };
+
+namespace Debug
+{
+    void printSerialPorts();
+}
 #endif // MAINWINDOW_H
