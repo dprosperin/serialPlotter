@@ -2,6 +2,7 @@
 #define MAINWINDOW_H
 
 #include <QMainWindow>
+#include <QSerialPort>
 
 QT_BEGIN_NAMESPACE
 namespace Ui {
@@ -17,9 +18,11 @@ public:
     MainWindow(QWidget *parent = nullptr);
     ~MainWindow();
     void refreshDeviceList();
+    void initSerialPort();
 
 private:
     Ui::MainWindow *ui;
+    QSerialPort *serialPort;
 };
 
 namespace Debug

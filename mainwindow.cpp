@@ -1,6 +1,7 @@
 #include "mainwindow.h"
 #include "ui_mainwindow.h"
 #include <QSerialPortInfo>
+#include <QSerialPort>
 
 MainWindow::MainWindow(QWidget *parent)
     : QMainWindow(parent)
@@ -14,10 +15,25 @@ MainWindow::MainWindow(QWidget *parent)
     refreshDeviceList();
     Debug::printSerialPorts();
 
+    initSerialPort();
+
     connect(ui->refreshDeviceListButton, &QPushButton::clicked, this, [=]() {
         qDebug() << "refreshDeviceListButton clicked\n";
         Debug::printSerialPorts();
         MainWindow::refreshDeviceList();
+    });
+
+    connect(ui->connectionButton, &QPushButton::clicked, this, [=]() {
+        qDebug() << "Try serial connection\n";
+
+        QComboBox* deviceSelectionList = ui->deviceSelectionList;
+        unsigned int currentBaudrate = deviceSelectionList->currentText().toInt();
+
+        serialPort->setBaudRate(currentBaudrate);
+        if (serialPort->open(QIODeviceBase::ReadWrite))
+            qDebug() << "Serial port successfully opened\n";
+        else
+            qDebug() << "Failure to open the serial port\n";
     });
 }
 
@@ -44,6 +60,23 @@ void MainWindow::refreshDeviceList()
     }
 
     deviceSelectionList->setCurrentIndex(0);
+}
+
+void MainWindow::initSerialPort()
+{
+    serialPort = new QSerialPort();
+
+    /*
+     * Configure the serial port as follows :
+     *  - no parity
+     *  - 8 bits for data
+     *  - no flow control
+     *  - 1 stop bit
+     */
+    serialPort->setParity(QSerialPort::NoParity);
+    serialPort->setDataBits(QSerialPort::Data8);
+    serialPort->setFlowControl(QSerialPort::NoFlowControl);
+    serialPort->setStopBits(QSerialPort::OneStop);
 }
 
 void Debug::printSerialPorts()
