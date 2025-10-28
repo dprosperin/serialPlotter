@@ -79,7 +79,7 @@
       </widget>
      </item>
      <item>
-      <widget class="QPushButton" name="refreshDeviceList">
+      <widget class="QPushButton" name="refreshDeviceListButton">
        <property name="text">
         <string/>
        </property>

@@ -13,6 +13,12 @@ MainWindow::MainWindow(QWidget *parent)
 
     refreshDeviceList();
     Debug::printSerialPorts();
+
+    connect(ui->refreshDeviceListButton, &QPushButton::clicked, this, [=]() {
+        qDebug() << "refreshDeviceListButton clicked\n";
+        Debug::printSerialPorts();
+        MainWindow::refreshDeviceList();
+    });
 }
 
 MainWindow::~MainWindow()
