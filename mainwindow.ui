@@ -35,7 +35,7 @@
       <height>71</height>
      </rect>
     </property>
-    <layout class="QHBoxLayout" name="horizontalLayout">
+    <layout class="QHBoxLayout" name="topbarLayout">
      <property name="leftMargin">
       <number>50</number>
      </property>
@@ -43,10 +43,40 @@
       <number>200</number>
      </property>
      <item>
-      <widget class="QComboBox" name="deviceSelectionList"/>
+      <widget class="QComboBox" name="deviceSelectionList">
+       <property name="minimumSize">
+        <size>
+         <width>200</width>
+         <height>0</height>
+        </size>
+       </property>
+       <property name="currentText">
+        <string/>
+       </property>
+       <property name="placeholderText">
+        <string>Sélection du périphérique</string>
+       </property>
+      </widget>
      </item>
      <item>
-      <widget class="QComboBox" name="speedSelectionList"/>
+      <widget class="QComboBox" name="speedSelectionList">
+       <property name="currentText">
+        <string>9800</string>
+       </property>
+       <property name="placeholderText">
+        <string>Vitesse de communication</string>
+       </property>
+       <item>
+        <property name="text">
+         <string>9800</string>
+        </property>
+       </item>
+       <item>
+        <property name="text">
+         <string>115200</string>
+        </property>
+       </item>
+      </widget>
      </item>
      <item>
       <widget class="QPushButton" name="refreshDeviceList">
@@ -73,7 +103,7 @@
       </widget>
      </item>
      <item>
-      <spacer name="horizontalSpacer_2">
+      <spacer name="horizontalSpacer">
        <property name="orientation">
         <enum>Qt::Orientation::Horizontal</enum>
        </property>
