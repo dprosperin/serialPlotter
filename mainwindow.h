@@ -3,6 +3,8 @@
 
 #include <QMainWindow>
 #include <QSerialPort>
+#include <QSerialPortInfo>
+#include <vector>
 
 QT_BEGIN_NAMESPACE
 namespace Ui {
@@ -21,8 +23,11 @@ public:
     void initSerialPort();
 
 private:
-    Ui::MainWindow *ui;
-    QSerialPort *serialPort;
+    Ui::MainWindow                  *ui;
+    QSerialPort                     *serialPort;
+    QSerialPortInfo                 currentDevice;
+    unsigned int                    currentBaudrate;
+    std::vector<QSerialPortInfo>    availableDevices;
 };
 
 namespace Debug

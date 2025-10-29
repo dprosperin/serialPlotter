@@ -17,38 +17,118 @@ MainWindow::MainWindow(QWidget *parent)
 
     initSerialPort();
 
+    if (!std::empty(availableDevices))
+    {
+        currentDevice = availableDevices.at(ui->deviceSelectionList->currentIndex());
+        qDebug() << "Current device : " << currentDevice.portName() << "\n";
+    }
+
     connect(ui->refreshDeviceListButton, &QPushButton::clicked, this, [=]() {
-        qDebug() << "refreshDeviceListButton clicked\n";
         Debug::printSerialPorts();
         MainWindow::refreshDeviceList();
     });
 
     connect(ui->connectionButton, &QPushButton::clicked, this, [=]() {
-        qDebug() << "Try serial connection\n";
+        qDebug() << "Try serial connection";
+        qDebug() << "=====================\n";
 
-        QComboBox* deviceSelectionList = ui->deviceSelectionList;
-        unsigned int currentBaudrate = deviceSelectionList->currentText().toInt();
+        QComboBox* speedSelectionList = ui->speedSelectionList;
+        currentBaudrate = speedSelectionList->currentText().toInt();
 
-        serialPort->setBaudRate(currentBaudrate);
-        if (serialPort->open(QIODeviceBase::ReadWrite))
-            qDebug() << "Serial port successfully opened\n";
-        else
-            qDebug() << "Failure to open the serial port\n";
+        if (!currentDevice.isNull())
+        {
+            qDebug() << "Speed:  " << currentBaudrate;
+            qDebug() << "Device: " << currentDevice.portName();
+
+            serialPort->setPort(currentDevice);
+            serialPort->setBaudRate(currentBaudrate);
+            if (serialPort->open(QIODeviceBase::ReadWrite))
+                qDebug() << "Serial port successfully opened\n";
+            else
+                qCritical() << "Failure to open the serial port\n";
+        } else
+            qDebug() << "The selected device is not available\n";
+    });
+
+    connect(ui->deviceSelectionList, &QComboBox::activated, this, [=](int index) {
+        currentDevice = availableDevices.at(index);
+        qDebug() << "Current device : " << currentDevice.portName() << "\n";
+    });
+
+    connect(serialPort, &QSerialPort::errorOccurred, this,
+            [&](QSerialPort::SerialPortError error) {
+
+        if (error == QSerialPort::NoError)
+            return;
+
+        qWarning() << "Serial error detected:" << serialPort->errorString();
+
+        switch (error) {
+        /*
+         * TODO: Handle others errors
+         */
+        case QSerialPort::DeviceNotFoundError:
+            qCritical() << "Device " << serialPort->portName() << " does not exit";
+            break;
+
+        case QSerialPort::PermissionError:
+            qCritical() << "Unable to open serial port:"
+                        << serialPort->portName()
+                        << "- Port already in use or insufficient access rights";
+            break;
+
+        case QSerialPort::OpenError:
+            qCritical() << "Serial port: " << serialPort->portName()
+                        << "is already open in this object instance";
+            break;
+
+        case QSerialPort::NotOpenError:
+            qCritical() << "Serial port: " << serialPort->portName() << "\n"
+                        << "Serial operation failed: attempted to perform an action that requires the device to be open";
+            break;
+
+        case QSerialPort::ResourceError:
+            qCritical() << "The device" << serialPort->portName()
+                        << "has become unavailable or was unexpectedly removed.";
+
+            qDebug() << "The connexion is closed";
+            serialPort->close();
+            break;
+
+        case QSerialPort::UnknownError:
+            qCritical() << "An unknown error is not handled";
+            qCritical() << "Leaving ;)";
+            exit(-1);
+            break;
+
+        default:
+            qCritical() << "An unknown error is not handled: " << error;
+            qCritical() << "Leaving ;)";
+            exit(-1);
+            break;
+        }
     });
 }
 
 MainWindow::~MainWindow()
 {
+    if (serialPort->isOpen())
+    {
+        qDebug() << "Serial port is closed\n";
+        serialPort->close();
+    }
+
     delete ui;
 }
 
 void MainWindow::refreshDeviceList()
 {
-    qDebug() << "Refresh device list\n";
+    qDebug() << "Refresh device list";
 
     QComboBox* deviceSelectionList = ui->deviceSelectionList;
 
     deviceSelectionList->clear();
+    availableDevices.clear();
 
     const auto serialPortInfos = QSerialPortInfo::availablePorts();
     for (const QSerialPortInfo &portInfo : serialPortInfos)
@@ -56,9 +136,14 @@ void MainWindow::refreshDeviceList()
         if (portInfo.manufacturer() == QString("Arduino"))
         {
             deviceSelectionList->addItem(portInfo.systemLocation() + " : " + portInfo.description());
+            availableDevices.push_back(portInfo);
         }
     }
 
+    if (std::empty(availableDevices))
+    {
+        qDebug() << "No Arduino board detected";
+    }
     deviceSelectionList->setCurrentIndex(0);
 }
 
@@ -83,6 +168,8 @@ void Debug::printSerialPorts()
 {
     const auto serialPortInfos = QSerialPortInfo::availablePorts();
     for (const QSerialPortInfo &portInfo : serialPortInfos) {
+        if (portInfo.manufacturer() == QString("Arduino"))
+        {
         qDebug() << "\n"
                  << "Port:" << portInfo.portName() << "\n"
                  << "Location:" << portInfo.systemLocation() << "\n"
@@ -95,7 +182,9 @@ void Debug::printSerialPorts()
                          : QByteArray()) << "\n"
                  << "Product Identifier:"
                  << (portInfo.hasProductIdentifier()
-                         ? QByteArray::number(portInfo.productIdentifier(), 16)
-                         : QByteArray());
+                             ? QByteArray::number(portInfo.productIdentifier(), 16)
+                             : QByteArray());
+
+        }
     }
 }
