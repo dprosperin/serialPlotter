@@ -91,7 +91,7 @@
      <item>
       <widget class="QPushButton" name="connectionButton">
        <property name="text">
-        <string>Connexion</string>
+        <string>Ouvrir</string>
        </property>
       </widget>
      </item>

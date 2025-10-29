@@ -29,21 +29,31 @@ MainWindow::MainWindow(QWidget *parent)
     });
 
     connect(ui->connectionButton, &QPushButton::clicked, this, [=]() {
-        qDebug() << "Try serial connection";
-        qDebug() << "=====================\n";
+
 
         QComboBox* speedSelectionList = ui->speedSelectionList;
         currentBaudrate = speedSelectionList->currentText().toInt();
 
-        if (!currentDevice.isNull())
+        if (serialPort->isOpen())
         {
+            qDebug() << "The connexion is closed";
+            serialPort->close();
+            ui->connectionButton->setText("Ouvrir");
+        } else if (!currentDevice.isNull())
+        {
+            qDebug() << "Try serial connection";
+            qDebug() << "=====================\n";
+
             qDebug() << "Speed:  " << currentBaudrate;
             qDebug() << "Device: " << currentDevice.portName();
 
             serialPort->setPort(currentDevice);
             serialPort->setBaudRate(currentBaudrate);
             if (serialPort->open(QIODeviceBase::ReadWrite))
+            {
                 qDebug() << "Serial port successfully opened\n";
+                ui->connectionButton->setText("Fermer");
+            }
             else
                 qCritical() << "Failure to open the serial port\n";
         } else
@@ -93,6 +103,7 @@ MainWindow::MainWindow(QWidget *parent)
 
             qDebug() << "The connexion is closed";
             serialPort->close();
+            ui->connectionButton->setText("Ouvrir");
             break;
 
         case QSerialPort::UnknownError:
