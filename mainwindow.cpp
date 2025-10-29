@@ -38,10 +38,8 @@ MainWindow::MainWindow(QWidget *parent)
 
         if (serialPort->isOpen())
         {
-            qDebug() << "The connexion is closed";
-            serialPort->close();
-            ui->connectionButton->setText("Ouvrir");
-            setMsgStatus("Liaison série fermé");
+            closeSerialPort();
+
         } else if (!currentDevice.isNull())
         {
             qDebug() << "Try serial connection";
@@ -57,6 +55,7 @@ MainWindow::MainWindow(QWidget *parent)
                 qDebug() << "Serial port successfully opened\n";
                 ui->connectionButton->setText("Fermer");
                 setMsgStatus("Liaison série ouverte");
+                ui->sendButton->setEnabled(true);
             }
             else
                 qCritical() << "Failure to open the serial port\n";
@@ -108,9 +107,7 @@ MainWindow::MainWindow(QWidget *parent)
             qCritical() << "The device" << serialPort->portName()
                         << "has become unavailable or was unexpectedly removed.";
 
-            qDebug() << "The connexion is closed";
-            serialPort->close();
-            ui->connectionButton->setText("Ouvrir");
+            closeSerialPort();
             break;
 
         case QSerialPort::UnknownError:
@@ -132,8 +129,7 @@ MainWindow::~MainWindow()
 {
     if (serialPort->isOpen())
     {
-        qDebug() << "Serial port is closed\n";
-        serialPort->close();
+        closeSerialPort();
     }
 
     delete ui;
@@ -185,6 +181,15 @@ void MainWindow::initSerialPort()
 void MainWindow::setMsgStatus(const QString &msg)
 {
     ui->connectionStatus->setText("Status : " + msg);
+}
+
+void MainWindow::closeSerialPort()
+{
+    qDebug() << "The connexion is closed";
+    serialPort->close();
+    setMsgStatus("Liaison série fermé");
+    ui->connectionButton->setText("Ouvrir");
+    ui->sendButton->setEnabled(false);
 }
 
 void Debug::printSerialPorts()

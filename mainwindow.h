@@ -22,6 +22,7 @@ public:
     void refreshDeviceList();
     void initSerialPort();
     void setMsgStatus(const QString &msg);
+    void closeSerialPort();
 
 private:
     Ui::MainWindow                  *ui;
