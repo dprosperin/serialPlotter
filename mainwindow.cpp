@@ -17,6 +17,8 @@ MainWindow::MainWindow(QWidget *parent)
 
     initSerialPort();
 
+    setMsgStatus("Liaison série fermé");
+
     if (!std::empty(availableDevices))
     {
         currentDevice = availableDevices.at(ui->deviceSelectionList->currentIndex());
@@ -39,6 +41,7 @@ MainWindow::MainWindow(QWidget *parent)
             qDebug() << "The connexion is closed";
             serialPort->close();
             ui->connectionButton->setText("Ouvrir");
+            setMsgStatus("Liaison série fermé");
         } else if (!currentDevice.isNull())
         {
             qDebug() << "Try serial connection";
@@ -53,11 +56,15 @@ MainWindow::MainWindow(QWidget *parent)
             {
                 qDebug() << "Serial port successfully opened\n";
                 ui->connectionButton->setText("Fermer");
+                setMsgStatus("Liaison série ouverte");
             }
             else
                 qCritical() << "Failure to open the serial port\n";
         } else
+        {
             qDebug() << "The selected device is not available\n";
+            setMsgStatus(serialPort->portName() + "n'est pas disponible");
+        }
     });
 
     connect(ui->deviceSelectionList, &QComboBox::activated, this, [=](int index) {
@@ -173,6 +180,11 @@ void MainWindow::initSerialPort()
     serialPort->setDataBits(QSerialPort::Data8);
     serialPort->setFlowControl(QSerialPort::NoFlowControl);
     serialPort->setStopBits(QSerialPort::OneStop);
+}
+
+void MainWindow::setMsgStatus(const QString &msg)
+{
+    ui->connectionStatus->setText("Status : " + msg);
 }
 
 void Debug::printSerialPorts()
