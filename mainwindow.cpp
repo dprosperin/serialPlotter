@@ -71,6 +71,16 @@ MainWindow::MainWindow(QWidget *parent)
         qDebug() << "Current device : " << currentDevice.portName() << "\n";
     });
 
+    connect(ui->sendButton, &QPushButton::clicked, this, [=]() {
+        if (ui->sendButton->isEnabled()
+            && serialPort->isOpen()
+            && !ui->textField->text().isEmpty())
+        {
+            sendString(ui->textField->text());
+            ui->textField->clear();
+        }
+    });
+
     connect(serialPort, &QSerialPort::errorOccurred, this,
             [&](QSerialPort::SerialPortError error) {
 
@@ -190,6 +200,11 @@ void MainWindow::closeSerialPort()
     setMsgStatus("Liaison série fermé");
     ui->connectionButton->setText("Ouvrir");
     ui->sendButton->setEnabled(false);
+}
+
+void MainWindow::sendString(const QString &text)
+{
+    ui->consolePlainText->appendPlainText("<- " + text);
 }
 
 void Debug::printSerialPorts()

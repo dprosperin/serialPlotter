@@ -23,6 +23,7 @@ public:
     void initSerialPort();
     void setMsgStatus(const QString &msg);
     void closeSerialPort();
+    void sendString(const QString &string);
 
 private:
     Ui::MainWindow                  *ui;
