@@ -24,6 +24,7 @@ public:
     void setMsgStatus(const QString &msg);
     void closeSerialPort();
     void sendString(const QString &string);
+    void receivedString(const QString &text);
 
 private:
     Ui::MainWindow                  *ui;

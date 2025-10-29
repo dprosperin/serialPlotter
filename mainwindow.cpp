@@ -89,6 +89,16 @@ MainWindow::MainWindow(QWidget *parent)
         }
     });
 
+    connect(serialPort, &QSerialPort::readyRead, this, [=]() {
+        QByteArray data = serialPort->readAll();
+        qDebug() << "Received:" << data;
+
+        QString message = QString::fromUtf8(data);
+        qDebug() << "Text:" << message;
+
+        receivedString(message);
+    });
+
     connect(serialPort, &QSerialPort::errorOccurred, this,
             [&](QSerialPort::SerialPortError error) {
 
@@ -210,9 +220,22 @@ void MainWindow::closeSerialPort()
     ui->sendButton->setEnabled(false);
 }
 
+void MainWindow::receivedString(const QString &text)
+{
+    if (serialPort->isOpen())
+    {
+        ui->consolePlainText->appendPlainText("-> " + text);
+    }
+}
+
 void MainWindow::sendString(const QString &text)
 {
-    ui->consolePlainText->appendPlainText("<- " + text);
+    if (serialPort->isOpen())
+    {
+        ui->consolePlainText->appendPlainText("<- " + text);
+        serialPort->write(text.toUtf8());
+        serialPort->flush();
+    }
 }
 
 void Debug::printSerialPorts()
