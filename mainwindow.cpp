@@ -72,8 +72,16 @@ MainWindow::MainWindow(QWidget *parent)
     });
 
     connect(ui->sendButton, &QPushButton::clicked, this, [=]() {
-        if (ui->sendButton->isEnabled()
-            && serialPort->isOpen()
+        if (serialPort->isOpen()
+            && !ui->textField->text().isEmpty())
+        {
+            sendString(ui->textField->text());
+            ui->textField->clear();
+        }
+    });
+
+    connect(ui->textField, &QLineEdit::returnPressed, this, [=]() {
+        if (serialPort->isOpen()
             && !ui->textField->text().isEmpty())
         {
             sendString(ui->textField->text());
